@@ -46,6 +46,12 @@
     <!-- Filtri rapidi -->
     <div class="quick-filters">
         <div class="quick-filters-inner">
+            <div class="cat-group" role="group" aria-label="Categoria">
+                <button type="button" class="quick-chip cat-chip cat-gara" id="catGara" aria-pressed="false" onclick="toggleCategory('gara')"><i class="cat-dot"></i>Gara</button>
+                <button type="button" class="quick-chip cat-chip cat-trackday" id="catTrackday" aria-pressed="false" onclick="toggleCategory('trackday')"><i class="cat-dot"></i>Trackday</button>
+                <button type="button" class="quick-chip cat-chip cat-raduno" id="catRaduno" aria-pressed="false" onclick="toggleCategory('raduno')"><i class="cat-dot"></i>Raduno</button>
+            </div>
+            <span class="quick-sep" aria-hidden="true"></span>
             <button type="button" class="quick-chip" id="qfWeek" aria-pressed="false" onclick="toggleQuickFilter('week')"></button>
             <button type="button" class="quick-chip" id="qfRecommended" aria-pressed="false" onclick="toggleQuickFilter('recommended')"></button>
             <button type="button" class="quick-chip" id="qfRoad" aria-pressed="false" onclick="toggleQuickFilter('road')"></button>
@@ -118,7 +124,7 @@
                                         <div class="multi-select-option" data-value="Rally">Rally</div>
                                         <div class="multi-select-option" data-value="Le Mans Prototype">Le Mans Prototype</div>
                                         <div class="multi-select-option" data-value="Cronoscalata">Cronoscalata</div>
-                                        <div class="multi-select-option" data-value="Raduno">Raduno</div>
+                                        <div class="multi-select-option" data-value="Tuning">Tuning</div>
                                         <div class="multi-select-option" data-value="Trackday">Trackday</div>
                                     </div>
                                 </div>
@@ -230,9 +236,9 @@
                 emoji: '🚗',
                 customIcon: 'image/icons/pdkmp.icon.storico.png'
             },
-            'Raduno': {
-                emoji: '🏛️',
-                customIcon: 'image/icons/pdkmp.icon.raduni.png'
+            'Tuning': {
+                emoji: '🔧',
+                customIcon: 'image/icons/pdkmp.icon.tuning.png'
             },
             'Trackday': {
                 emoji: '🏁',
@@ -405,8 +411,9 @@ const titleHtml = event.isPromo
     ? `<div class="event-title">${titleDisplay}</div>`
     : `<a href="evento.html?id=${encodeURIComponent(event.idAuto)}" class="event-title">${titleDisplay}</a>`;
 
+                const cat = window.pmCategory(event);
                 return `
-                    <div class="event-card${noImage ? ' no-img' : ''}"
+                    <div class="event-card${noImage ? ' no-img' : ''}${cat ? ' cat-' + cat.key : ''}"
      data-citta="${event.citta || ''}"  
      data-datainizio="${event.dataInizio || ''}"
      data-datafine="${event.dataFine || ''}"
@@ -419,6 +426,7 @@ const titleHtml = event.isPromo
                             ${imageHtml}
                         </div>
                         <div class="event-header">
+                        ${cat ? `<span class="cat-pill"><i class="cat-dot"></i>${cat.label}</span>` : ''}
                         <div class="pm-quick-actions">
                             <button class="pm-icon-btn pm-save-btn" data-event-id="${window.pmEventId(event)}" onclick="pmHandleSaveClick(this)" title="Salva evento">${PMIcons.heart}</button>
                             ${event.circuito ? `<button class="pm-icon-btn pm-follow-btn" data-circuit-id="${event.circuito}" onclick="pmHandleFollowClick(this)" title="Segui circuito">${PMIcons.flag}</button>` : ''}
@@ -829,6 +837,7 @@ document.querySelectorAll('.multi-select-option').forEach(opt => {
 
 // ===== FILTRI RAPIDI =====
 const quickFilters = { recommended: false, road: false };
+const categoryFilters = { gara: false, trackday: false, raduno: false };
 
 // CONSIGLIATI — PLACEHOLDER DI TEST: per ora = tutti gli eventi di ACI Sport.
 // Qui va sostituita con la logica vera (flag nel foglio eventi, selezione redazionale, ecc.).
@@ -860,6 +869,23 @@ function refreshQuickChips() {
         });
 }
 window.pmRefreshQuick = refreshQuickChips;
+
+function refreshCategoryChips() {
+    [['gara', 'catGara'], ['trackday', 'catTrackday'], ['raduno', 'catRaduno']].forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('active', categoryFilters[key]);
+        el.setAttribute('aria-pressed', categoryFilters[key] ? 'true' : 'false');
+    });
+}
+
+function toggleCategory(key) {
+    categoryFilters[key] = !categoryFilters[key];
+    refreshCategoryChips();
+    applyFilters();
+    if (window.pmRefreshResetButton) window.pmRefreshResetButton();
+    if (typeof gtag === 'function') gtag('event', 'category_filter', { category: key, active: categoryFilters[key] ? 'yes' : 'no' });
+}
 
 function toggleQuickFilter(key) {
     if (key === 'week') { toggleWeekNearMe(); return; }
@@ -920,6 +946,7 @@ function buildSearchHaystack(event) {
         event.circuito,
         event.citta,
         event.organizzatore,
+        event.categoria,
         ...(event.disciplina || [])
     ].filter(Boolean).join(' ').toLowerCase();
 }
@@ -937,13 +964,15 @@ function applyFilters() {
             selectedFilters.organizer.includes(event.organizzatore);
         const matchDate = (!selectedFilters.dateFrom || event.dataInizio >= selectedFilters.dateFrom) &&
             (!selectedFilters.dateTo || event.dataInizio <= selectedFilters.dateTo);
+        const cat = window.pmCategory(event);
+        const matchCat = !Object.values(categoryFilters).some(Boolean) || !!(cat && categoryFilters[cat.key]);
         const haystack = buildSearchHaystack(event);
         const matchSearch = currentSearchTerms.length === 0 ||
             currentSearchTerms.every(term => haystack.includes(term));
         const matchQuick = (!quickFilters.recommended || isRecommended(event)) &&
             (!quickFilters.road || !!event.itinerante);
 
-        return matchDiscipline && matchCircuit && matchOrganizer && matchDate && matchSearch && matchQuick;
+        return matchDiscipline && matchCircuit && matchOrganizer && matchDate && matchSearch && matchQuick && matchCat;
     });
 
     gtag('event', 'filter_results', { results_count: filtered.length });
@@ -973,6 +1002,8 @@ function applyFilters() {
 
     quickFilters.recommended = false;
     quickFilters.road = false;
+    categoryFilters.gara = categoryFilters.trackday = categoryFilters.raduno = false;
+    refreshCategoryChips();
     refreshQuickChips();
 
     renderEvents(eventsData);
@@ -1174,7 +1205,7 @@ function initEventTracking() {
     const anyDate = !!(selectedFilters.dateFrom || selectedFilters.dateTo);
     const resetBtn = document.querySelector('.reset-filters');
     if (!resetBtn) return;
-    resetBtn.classList.toggle('active', anyMultiSelected || anySearchText || anyDate || !!searchCenter || quickFilters.recommended || quickFilters.road);
+    resetBtn.classList.toggle('active', anyMultiSelected || anySearchText || anyDate || !!searchCenter || quickFilters.recommended || quickFilters.road || Object.values(categoryFilters).some(Boolean));
     if (window.pmRefreshQuick) window.pmRefreshQuick();
   }
   // esposta globalmente così il calendario data (definito nell'altro script) può richiamarla
