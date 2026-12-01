@@ -138,19 +138,42 @@ function groupEventsByLocation(events, getCitta) {
 const MARKER_COLOR = '#FF4B24';
 const MARKER_STROKE = '#FFFFFF';
 
+// Categorie: rete di sicurezza se pm-safe.js non è aggiornato
+if (typeof window.pmCategory !== 'function') {
+  window.pmCategory = function (ev) {
+    const labels = { gara: 'Gara', trackday: 'Trackday', raduno: 'Raduno' };
+    const k = String((ev && ev.categoria) || '').trim().toLowerCase();
+    return labels[k] ? { key: k, label: labels[k] } : null;
+  };
+}
+// Colore del pin: quello della categoria se tutti gli eventi della località
+// sono della stessa categoria, scuro se miste, arancione se senza categoria.
+const PM_CATEGORY_COLORS = { gara: '#E0312B', trackday: '#2D74F0', raduno: '#E09A00' };
+const MARKER_MIXED_COLOR = '#12151B';
+function pmGroupColor(items) {
+  const keys = new Set((items || []).map(ev => {
+    const c = window.pmCategory(ev);
+    return c ? c.key : '';
+  }));
+  if (keys.size === 1) return PM_CATEGORY_COLORS[[...keys][0]] || MARKER_COLOR;
+  return keys.size === 0 ? MARKER_COLOR : MARKER_MIXED_COLOR;
+}
+
 // Crea un marker (pallino) per un gruppo di eventi nella stessa località,
 // con popup navigabile a frecce se ci sono più eventi.
 //
 // - group: { coords: [lat, lng], items: [...eventi ordinati per data] }
 // - buildEventHtml: funzione che, dato un singolo evento, restituisce l'HTML da mostrare nel popup
 function createGroupMarker(group, buildEventHtml) {
+  const baseColor = pmGroupColor(group.items);
   const marker = L.circleMarker(group.coords, {
     radius: 7,
     weight: 2,
     color: MARKER_STROKE,
-    fillColor: MARKER_COLOR,
+    fillColor: baseColor,
     fillOpacity: 0.95
   });
+  marker._baseColor = baseColor;
 
   marker._groupEvents = group.items;
   marker._groupIndex = 0;
