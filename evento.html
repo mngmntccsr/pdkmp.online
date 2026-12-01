@@ -19,7 +19,22 @@
        LEAFLET
        ========================================================= -->
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <!-- =========================================================
+       STILE LOCALE PAGINA EVENTO
+       Tutto ciò che segue riguarda esclusivamente questa pagina.
+       style.css non viene modificato.
+       ========================================================= -->
   <style>
+    /* =========================================================
+       PAGINA DETTAGLIO EVENTO
+       LAYOUT DESKTOP:
+       30% | 40% | 30%
+       SX      CENTRO       DX
+       ADV     EVENTO       LOCANDINA
+               75%
+               MAPPA
+               25%
+       ========================================================= */
     .event-page-container {
       width: 100%;
       max-width: none;
@@ -2648,6 +2663,13 @@
        Ogni sezione è un carosello: 4 schede visibili,
        scorrimento di una scheda alla volta.
        ========================================================= */
+    if (typeof window.pmCategory !== 'function') {
+      window.pmCategory = function (ev) {
+        const labels = { gara: 'Gara', trackday: 'Trackday', raduno: 'Raduno' };
+        const k = String((ev && ev.categoria) || '').trim().toLowerCase();
+        return labels[k] ? { key: k, label: labels[k] } : null;
+      };
+    }
     const REL_MAX_ITEMS = 20;
     const REL_PERIOD_DAYS = 14;
     const REL_DAY_MS = 86400000;
