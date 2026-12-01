@@ -336,7 +336,7 @@ a.pk-link:hover .pk-title { color:var(--accent); }
             ${alertsHtml}
             <form class="pk-alert-form" id="newAlertForm">
               <select id="alertCircuit" aria-label="Circuito"><option value="">Tutti i circuiti</option>${circuitOptions.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
-              <select id="alertDiscipline" aria-label="Disciplina"><option value="">Tutte le discipline</option>${['Gt','Formula','Misto','Storico','Rally','Le Mans Prototype','Cronoscalata','Raduno','Trackday'].map(d => `<option value="${d}">${d}</option>`).join('')}</select>
+              <select id="alertDiscipline" aria-label="Disciplina"><option value="">Tutte le discipline</option>${['Gt','Formula','Misto','Storico','Rally','Le Mans Prototype','Cronoscalata','Tuning','Trackday'].map(d => `<option value="${d}">${d}</option>`).join('')}</select>
               <button type="submit" class="btn btn-secondary">Crea alert</button>
             </form>
           </section>
