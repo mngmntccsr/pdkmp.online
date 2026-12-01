@@ -19,22 +19,7 @@
        LEAFLET
        ========================================================= -->
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <!-- =========================================================
-       STILE LOCALE PAGINA EVENTO
-       Tutto ciò che segue riguarda esclusivamente questa pagina.
-       style.css non viene modificato.
-       ========================================================= -->
   <style>
-    /* =========================================================
-       PAGINA DETTAGLIO EVENTO
-       LAYOUT DESKTOP:
-       30% | 40% | 30%
-       SX      CENTRO       DX
-       ADV     EVENTO       LOCANDINA
-               75%
-               MAPPA
-               25%
-       ========================================================= */
     .event-page-container {
       width: 100%;
       max-width: none;
@@ -1209,6 +1194,36 @@
     @media (prefers-reduced-motion: reduce) {
       .rel-track { scroll-behavior: auto; }
     }
+    /* Discipline ingrandite + box categoria */
+    .event-detail-disciplines .event-discipline,
+    .event-detail-disciplines .event-discipline:hover {
+      width: auto;
+      height: auto;
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 0.3rem 0.85rem 0.3rem 0.45rem;
+      overflow: visible;
+      font-size: 0.84rem;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .event-detail-disciplines .event-discipline::after { content: none; }
+    .event-discipline-img { width: 32px; height: 32px; object-fit: contain; display: block; }
+    .event-detail-info-box.info-category {
+      background: var(--cat-soft);
+      border-color: var(--cat-soft);
+      border-left-color: var(--cat);
+    }
+    .event-detail-info-box.info-category .event-detail-info-label { color: var(--cat-ink); }
+    .event-detail-info-box.info-category .event-detail-info-value {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 800;
+    }
+    .rel-card[class*="cat-"] { border-top: 4px solid var(--cat); }
+    .rel-disc { padding: 0.2rem 0.5rem 0.2rem 0.25rem; font-size: 0.72rem; }
+    .rel-disc-icon { width: 24px; height: 24px; }
   </style>
 </head>
 <body>
@@ -1407,6 +1422,8 @@
     function getDisciplineIcon(
       discipline
     ) {
+      const iconImg = relDisciplineImg(discipline, 'event-discipline-img');
+      if (iconImg) return iconImg;
       const value =
         String(
           discipline || ''
@@ -1582,6 +1599,8 @@
       /* -------------------------------------------------------
          DATI
          ------------------------------------------------------- */
+      const eventCategory =
+        window.pmCategory ? window.pmCategory(event) : null;
       const freeEntry =
         getFreeEntry(event);
       const city =
@@ -1751,6 +1770,24 @@
               <div
                 class="event-detail-info-grid"
               >
+                <!-- CATEGORIA -->
+                ${
+                  eventCategory
+                    ? `
+                      <div
+                        class="event-detail-info-box info-category cat-${eventCategory.key}"
+                      >
+                        <span class="event-detail-info-label">
+                          Categoria
+                        </span>
+                        <span class="event-detail-info-value">
+                          <i class="cat-dot"></i>
+                          ${escapeHtml(eventCategory.label)}
+                        </span>
+                      </div>
+                    `
+                    : ''
+                }
                 ${
                   event.circuito && !isCircuitLocation
                     ? `
@@ -2622,12 +2659,17 @@
       'Cronoscalata': 'image/icons/pdkmp.icon.crono.png',
       'Le Mans Prototype': 'image/icons/pdkmp.icon.lmp.png',
       'Storico': 'image/icons/pdkmp.icon.storico.png',
-      'Raduno': 'image/icons/pdkmp.icon.raduni.png',
+      'Tuning': 'image/icons/pdkmp.icon.tuning.png',
+      'Raduno': 'image/icons/pdkmp.icon.tuning.png',
       'Trackday': 'image/icons/pdkmp.icon.trackday.png'
     };
     const REL_CHEVRON_LEFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
     const REL_CHEVRON_RIGHT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
 
+    function relDisciplineImg(name, cls) {
+      const key = Object.keys(REL_DISCIPLINE_ICONS).find(k => k.toLowerCase() === String(name || '').trim().toLowerCase());
+      return key ? `<img class="${cls}" src="${REL_DISCIPLINE_ICONS[key]}" alt="">` : '';
+    }
     function relRange(item) {
       const start = parseEventDate(item && item.dataInizio);
       if (!start) return null;
@@ -2680,13 +2722,15 @@
       const place = item.circuito && item.citta && !sameName
         ? `<strong>${escapeHtml(item.circuito)}</strong> – ${escapeHtml(item.citta)}`
         : `<strong>${escapeHtml(item.circuito || item.citta || '')}</strong>`;
+      const cat = window.pmCategory ? window.pmCategory(item) : null;
       return `
-        <a class="rel-card" href="evento.html?id=${encodeURIComponent(item.idAuto)}">
+        <a class="rel-card${cat ? ' cat-' + cat.key : ''}" href="evento.html?id=${encodeURIComponent(item.idAuto)}">
           <div class="rel-card-top">
             ${relDateBlockHtml(item)}
             ${badge ? `<span class="rel-badge">${escapeHtml(badge)}</span>` : ''}
           </div>
           <div class="rel-card-body">
+            ${cat ? `<span class="cat-pill"><i class="cat-dot"></i>${cat.label}</span>` : ''}
             <h3 class="rel-card-title">${escapeHtml(item.titolo || 'Evento')}</h3>
             <div class="rel-discs">${relDisciplineChipsHtml(item)}</div>
             ${item.circuito || item.citta ? `<div class="rel-row">${PMIcons.pin}<span>${place}</span></div>` : ''}
