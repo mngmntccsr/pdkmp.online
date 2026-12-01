@@ -430,6 +430,7 @@ const titleHtml = event.isPromo
      data-event-title="${event.titolo}"
      data-discipline="${event.disciplina.join(',')}"
      data-circuit="${event.circuito || ''}"
+     data-cat="${cat ? cat.key : ''}"
      data-itinerante="${event.itinerante ? 'true' : ''}">
                         <div class="event-image-container">
                             ${imageHtml}
@@ -1175,6 +1176,7 @@ function initEventTracking() {
       dataInizio: card.dataset.datainizio,
       dataFine: card.dataset.datafine,
       itinerante: card.dataset.itinerante === 'true',
+      categoria: card.dataset.cat,
       titolo: card.querySelector('.event-title') ? card.querySelector('.event-title').textContent.trim() : ''
     }));
 
@@ -1382,7 +1384,7 @@ function initEventTracking() {
       marker.setStyle({ fillColor: '#1E9E5A', radius: 10 });
       marker.bringToFront();
     } else {
-      marker.setStyle({ fillColor: '#FF4B24', radius: 7 });
+      marker.setStyle({ fillColor: marker._baseColor || '#FF4B24', radius: 7 });
     }
   }
 
