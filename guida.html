@@ -53,6 +53,10 @@ html { scroll-behavior: smooth; }
 .g-ico svg.icon { width: 20px; height: 20px; }
 .g-card h3 { margin-bottom: .3rem; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.1; color: var(--ink); }
 .g-card p { color: var(--ink-soft); font-size: .88rem; line-height: 1.5; }
+.g-card[class*="cat-"] { border-top: 4px solid var(--cat); }
+.g-card .cat-pill { margin-bottom: .7rem; }
+.g-card[class*="cat-"] h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.g-disc img { width: 44px !important; height: 44px !important; }
 .g-tip { margin-top: .9rem; padding: .8rem 1rem; border-left: 4px solid var(--accent); border-radius: 0 var(--radius-md) var(--radius-md) 0; background: var(--accent-soft); color: var(--ink); font-size: .87rem; line-height: 1.5; }
 .g-tip b { color: var(--accent-dark); }
 
@@ -146,20 +150,26 @@ html { scroll-behavior: smooth; }
   const ico = k => PMIcons[k] || '';
   const CHAPTERS = [
     { id: 'calendario', title: 'Il calendario', lead: 'La home raccoglie tutti gli eventi in schede ordinate per data.', cards: [
-      ['calendar', 'Le schede evento', 'Ogni scheda mostra date, titolo, discipline, luogo e organizzatore. Clicca il titolo per aprire la pagina completa.'],
+      ['calendar', 'Le schede evento', 'Ogni scheda mostra categoria, date, titolo, discipline, luogo e organizzatore. Clicca il titolo per aprire la pagina completa.'],
+      ['flag', 'Filtra per categoria', 'I pulsanti Gara, Trackday e Raduno, a sinistra dei filtri rapidi, mostrano solo quella categoria. Puoi attivarne più di una; premi di nuovo per toglierla.'],
       ['search', 'Cerca', 'Il campo “Cerca” trova nome evento, circuito, città, organizzatore o disciplina e evidenzia le parole trovate.'],
       ['sparkle', 'Filtri rapidi', 'Tre pulsanti sopra le schede: “In zona questa settimana” (usa la tua posizione, 100 km, da lunedì a domenica), “Consigliati” e “On the road”.'],
       ['compass', 'Eventi itineranti', 'La bussola indica un evento su più tappe: il luogo mostrato è il punto di partenza. “On the road” li isola tutti.'],
       ['pin', 'Filtri completi', 'Nel pannello a sinistra: Data (scegli un intervallo sul calendario), Location, Tipo di evento e Organizzatore. Si combinano; “Cancella filtri” azzera tutto.'],
       ['locate', 'Filtra per zona', 'Nel pannello a destra usa la tua posizione o clicca un punto sulla mappa, poi regola il raggio da 5 a 300 km.']
     ], tip: 'Chiudi i pannelli con le frecce ‹ › per avere più schede per riga. Su telefono usa il pulsante “Filtri e mappa”.' },
+    { id: 'categorie', title: 'Le categorie', lead: 'Ogni evento appartiene a una di tre grandi famiglie, riconoscibili dal colore.', cards: [
+      ['cat:gara', 'Gara', 'Competizioni e manifestazioni sportive: dalle gare in pista ai rally e alle cronoscalate.'],
+      ['cat:trackday', 'Trackday', 'Giornate in pista per guidare la tua auto o moto in sicurezza, senza classifica.'],
+      ['cat:raduno', 'Raduno', 'Ritrovi di appassionati: da vivere, da guardare e da condividere.']
+    ], tip: 'La categoria è diversa dal <b>tipo di evento</b> (Formula, Rally, GT…): la categoria dice che cosa è l’evento, il tipo dice di che mondo fa parte. Trovi la categoria sulla scheda (barra e etichetta colorate) e nella pagina dell’evento.' },
     { id: 'mappa', title: 'La mappa', lead: 'Una pagina dedicata per cercare eventi guardando dove si svolgono.', cards: [
       ['pin', 'Un pin per località', 'Ogni pin raggruppa gli eventi dello stesso luogo: se sono più di uno, sfogliali con le frecce nel popup.'],
       ['locate', 'Cerca vicino a te', 'Clicca sulla mappa o scegli “Usa la mia posizione”: il cursore Distanza si attiva e restano solo gli eventi nel raggio.'],
       ['search', 'Stessi filtri della home', 'Data, tipo di evento e ricerca testuale funzionano come nel calendario. “Cancella filtri” riparte da zero.']
     ] },
     { id: 'evento', title: 'La scheda evento', lead: 'Tutto su un evento in una pagina sola.', cards: [
-      ['info', 'Dettagli', 'Date, circuito, località, organizzatore e ingresso (biglietti oppure gratuito), con la locandina quando disponibile.'],
+      ['info', 'Dettagli', 'Categoria, date, circuito, località, organizzatore e ingresso (biglietti oppure gratuito), con la locandina quando disponibile.'],
       ['ticket', 'Biglietti e info', 'I pulsanti “Biglietti” e “Maggiori informazioni” portano al sito dell’organizzatore.'],
       ['sparkle', 'Meteo dell’evento', 'Previsioni giorno per giorno (temperature, pioggia, vento), disponibili indicativamente da 15 giorni prima. Prima, la pagina indica da quando.'],
       ['pin', 'Mappa', 'Il pin verde è l’evento, gli arancioni sono gli altri. La posizione è indicativa: è il centro della località.'],
@@ -186,7 +196,7 @@ html { scroll-behavior: smooth; }
     ['Le Mans Prototype', 'pdkmp.icon.lmp', 'Prototipi e endurance'],
     ['Storico', 'pdkmp.icon.storico', 'Veicoli storici'],
     ['Misto', 'pdkmp.icon.misto', 'Più categorie insieme'],
-    ['Raduno', 'pdkmp.icon.raduni', 'Raduni e ritrovi'],
+    ['Tuning', 'pdkmp.icon.tuning', 'Auto e moto preparate'],
     ['Trackday', 'pdkmp.icon.trackday', 'Giornate libere in pista']
   ];
   const FAQ = [
@@ -204,10 +214,10 @@ html { scroll-behavior: smooth; }
   const head = (n, title, lead, badge) => `<div class="g-ch-head"><span class="g-num">${String(n).padStart(2, '0')}</span><div><h2>${title}${badge ? `<span class="g-badge">${badge}</span>` : ''}</h2><p class="g-lead">${lead}</p></div></div>`;
   let html = CHAPTERS.map((c, i) => `
     <section class="g-ch" id="${c.id}">${head(i + 1, c.title, c.lead, c.badge)}
-      <div class="g-grid">${c.cards.map(([k, t, p]) => `<article class="g-card"><div class="g-ico">${ico(k)}</div><h3>${t}</h3><p>${p}</p></article>`).join('')}</div>
+      <div class="g-grid">${c.cards.map(([k, t, p]) => `<article class="g-card${k.startsWith('cat:') ? ' cat-' + k.slice(4) : ''}">${k.startsWith('cat:') ? `<span class="cat-pill" aria-hidden="true"><i class="cat-dot"></i>${t}</span>` : `<div class="g-ico">${ico(k)}</div>`}<h3>${t}</h3><p>${p}</p></article>`).join('')}</div>
       ${c.tip ? `<p class="g-tip"><b>Consiglio · </b>${c.tip}</p>` : ''}
     </section>`).join('');
-  html += `<section class="g-ch" id="tipi">${head(CHAPTERS.length + 1, 'Tipi di evento', 'Le nove categorie che trovi nei filtri e sulle schede.')}
+  html += `<section class="g-ch" id="tipi">${head(CHAPTERS.length + 1, 'Tipi di evento', 'Le discipline che trovi nei filtri e sulle schede, indipendenti dalla categoria.')}
     <div class="g-disc">${DISC.map(([n, f, d]) => `<div><img src="image/icons/${f}.png" alt=""><p><strong>${n}</strong><span>${d}</span></p></div>`).join('')}</div></section>`;
   html += `<section class="g-ch g-faq" id="faq">${head(CHAPTERS.length + 2, 'Domande frequenti', 'Le risposte rapide.')}
     ${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`;
