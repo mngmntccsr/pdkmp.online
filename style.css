@@ -661,7 +661,7 @@ svg.icon {
 }
 
 /* Discipline (chip) */
-.event-disciplines { display: flex; align-items: center; gap: 4px; margin-top: 0.15rem; }
+.event-disciplines { display: flex; align-items: center; gap: 4px; margin-top: 0.4rem; }
 .disc-window { flex: 1; overflow: hidden; }
 .disc-track { display: flex; gap: 6px; transition: transform 0.3s var(--ease); }
 
@@ -672,13 +672,13 @@ svg.icon {
   justify-content: center;
   background: rgba(18, 21, 27, 0.06);
   border-radius: var(--radius-sm);
-  height: 30px;
-  width: 30px;
-  flex: 0 0 30px;
+  height: 44px;
+  width: 44px;
+  flex: 0 0 44px;
   overflow: hidden;
   transition: background 0.15s;
 }
-.discipline-icon { width: 62%; height: 62%; object-fit: contain; transition: opacity 0.2s; }
+.discipline-icon { width: 80%; height: 80%; object-fit: contain; transition: opacity 0.2s; }
 
 .event-discipline::after {
   content: attr(data-name);
@@ -1430,3 +1430,36 @@ body.submit-page .header { flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* =========================================================
+   CATEGORIE (Gara / Trackday / Raduno)
+   Colore + etichetta, condivisi da home, pagina evento e guida.
+   ========================================================= */
+:root {
+  --cat-gara: #E0312B;     --cat-gara-soft: rgba(224, 49, 43, 0.11);    --cat-gara-ink: #B3201B;
+  --cat-trackday: #2D74F0; --cat-trackday-soft: rgba(45, 116, 240, 0.11); --cat-trackday-ink: #1B55C4;
+  --cat-raduno: #E09A00;   --cat-raduno-soft: rgba(224, 154, 0, 0.14);   --cat-raduno-ink: #8F6200;
+}
+.cat-gara { --cat: var(--cat-gara); --cat-soft: var(--cat-gara-soft); --cat-ink: var(--cat-gara-ink); }
+.cat-trackday { --cat: var(--cat-trackday); --cat-soft: var(--cat-trackday-soft); --cat-ink: var(--cat-trackday-ink); }
+.cat-raduno { --cat: var(--cat-raduno); --cat-soft: var(--cat-raduno-soft); --cat-ink: var(--cat-raduno-ink); }
+.cat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cat); flex-shrink: 0; display: inline-block; }
+.cat-pill {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  margin-bottom: 0.45rem; padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--cat-soft); color: var(--cat-ink);
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+}
+/* barra colorata in cima alla scheda */
+.event-card[class*="cat-"]::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: var(--cat); z-index: 3;
+}
+/* pulsanti categoria nei filtri rapidi */
+.cat-group { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.quick-sep { width: 1px; align-self: stretch; margin: 0.2rem 0.15rem; background: rgba(255, 255, 255, 0.22); flex-shrink: 0; }
+.quick-chip.cat-chip .cat-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25); }
+.quick-chip.cat-chip.active { background: var(--cat); border-color: var(--cat); color: #fff; }
+.quick-chip.cat-chip.active .cat-dot { background: #fff; box-shadow: none; }
