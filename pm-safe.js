@@ -22,6 +22,13 @@
     } catch (e) { return ''; }
   }
 
+  // Macro-categorie (campo "categoria" del database)
+  var CATS = { gara: 'Gara', trackday: 'Trackday', raduno: 'Raduno' };
+  window.pmCategory = function (ev) {
+    var k = String((ev && ev.categoria) || '').trim().toLowerCase();
+    return CATS[k] ? { key: k, label: CATS[k] } : null;
+  };
+
   window.pmCleanEvents = function (list) {
     if (!Array.isArray(list)) return [];
     return list.map(function (ev) {
