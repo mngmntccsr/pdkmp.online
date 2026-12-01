@@ -103,6 +103,15 @@
 <h3>Filtra eventi</h3>
 
 <div class="filter-group">
+<label id="catLabel">Categoria</label>
+<div class="cat-toggles" role="group" aria-labelledby="catLabel">
+<button type="button" class="cat-toggle cat-gara" data-cat="gara" aria-pressed="false"><i class="cat-dot"></i>Gara</button>
+<button type="button" class="cat-toggle cat-trackday" data-cat="trackday" aria-pressed="false"><i class="cat-dot"></i>Trackday</button>
+<button type="button" class="cat-toggle cat-raduno" data-cat="raduno" aria-pressed="false"><i class="cat-dot"></i>Raduno</button>
+</div>
+</div>
+
+<div class="filter-group">
 <label>Data</label>
 <div class="date-picker" id="datePicker">
     <button type="button" class="date-picker-trigger" onclick="toggleDatePicker()">
@@ -347,7 +356,12 @@ document.getElementById('mapLocateBtn').innerHTML = PMIcons.locate + ' Usa la mi
     const dateFromISO = rangeStart ? toISODate(rangeStart) : '';
     const dateToISO = rangeEnd ? toISODate(rangeEnd) : '';
 
+    const cats = Array.from(document.querySelectorAll('.cat-toggle.active')).map(b => b.dataset.cat);
     const filtered = allEvents.filter(ev => {
+      if (cats.length) {
+        const c = window.pmCategory(ev);
+        if (!c || !cats.includes(c.key)) return false;
+      }
       if (disciplines.length && !(ev.disciplina || []).some(d => disciplines.includes(d))) return false;
       if (dateFromISO && (ev.dataInizio || '') < dateFromISO) return false;
       if (dateToISO && (ev.dataInizio || '') > dateToISO) return false;
@@ -404,7 +418,7 @@ document.getElementById('mapLocateBtn').innerHTML = PMIcons.locate + ' Usa la mi
 
   function updateResetButtonState(disciplines, searchText) {
     const btn = document.getElementById('resetFiltersBtn');
-    const active = disciplines.length > 0 || !!searchText || !!searchCenter || !!rangeStart;
+    const active = disciplines.length > 0 || !!searchText || !!searchCenter || !!rangeStart || !!document.querySelector('.cat-toggle.active');
     btn.classList.toggle('active', active);
   }
 
@@ -526,6 +540,7 @@ document.getElementById('mapLocateBtn').innerHTML = PMIcons.locate + ' Usa la mi
     document.getElementById('mapRadiusValue').textContent = 'off';
     if (searchCircle) map.removeLayer(searchCircle);
     if (centerMarker) map.removeLayer(centerMarker);
+    document.querySelectorAll('.cat-toggle.active').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
     map.setView([42.8, 12.5], 6);
     applyFilters();
   });
@@ -545,6 +560,12 @@ document.getElementById('mapLocateBtn').innerHTML = PMIcons.locate + ' Usa la mi
     map.setView([41.5, 12.5], 6);
     applyFilters();
   });
+
+document.querySelectorAll('.cat-toggle').forEach(b => b.addEventListener('click', () => {
+    b.classList.toggle('active');
+    b.setAttribute('aria-pressed', b.classList.contains('active') ? 'true' : 'false');
+    applyFilters();
+  }));
 
 loadCityCoordinates().then(() => {
     initMap();
