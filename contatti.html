@@ -319,7 +319,8 @@
                 margin-bottom: 0;
             }
 
-            .submit-page #eventForm > .f-note     { grid-column: span 8; }
+            .submit-page #eventForm > .f-cat      { grid-column: span 4; }
+            .submit-page #eventForm > .f-note     { grid-column: span 4; }
 
             .submit-page #eventForm button[type="submit"] {
                 grid-column: span 4;
@@ -426,6 +427,14 @@
             .submit-page {
                 display: block;
                 min-height: 100vh;
+            }
+            /* style.css blocca body.submit-page a 100vh con overflow nascosto:
+               qui lo sblocchiamo, così su mobile e tablet la pagina scorre */
+            body.submit-page {
+                display: block;
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
             }
         }
         
@@ -608,6 +617,17 @@
             </div>
 
 
+            <!-- CATEGORIA -->
+            <div class="full f-cat">
+                <label id="catLabel">
+                    Categoria
+                </label>
+                <div class="chip-select cat-toggles" id="categoryChips" role="radiogroup" aria-labelledby="catLabel">
+                    <button type="button" class="cat-toggle cat-gara" data-value="gara" role="radio" aria-checked="false"><i class="cat-dot"></i>Gara</button>
+                    <button type="button" class="cat-toggle cat-trackday" data-value="trackday" role="radio" aria-checked="false"><i class="cat-dot"></i>Trackday</button>
+                    <button type="button" class="cat-toggle cat-raduno" data-value="raduno" role="radio" aria-checked="false"><i class="cat-dot"></i>Raduno</button>
+                </div>
+            </div>
             <!-- DISCIPLINE -->
             <div class="full f-disc">
 
@@ -792,6 +812,28 @@ document
     });
 
 
+/* Categoria: una sola scelta */
+document.querySelectorAll('#categoryChips .cat-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const wasActive = btn.classList.contains('active');
+        clearCategory();
+        if (!wasActive) {
+            btn.classList.add('active');
+            btn.setAttribute('aria-checked', 'true');
+        }
+    });
+});
+function clearCategory() {
+    document.querySelectorAll('#categoryChips .cat-toggle').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-checked', 'false');
+    });
+}
+function getSelectedCategory() {
+    const b = document.querySelector('#categoryChips .cat-toggle.active');
+    return b ? b.dataset.value : '';
+}
+
 function getSelectedDisciplines() {
 
     return Array.from(
@@ -853,6 +895,8 @@ document
                 document.getElementById("citta").value,
             disciplina:
                 getSelectedDisciplines(),
+            categoria:
+                getSelectedCategory(),
             organizzatore:
                 document.getElementById("organizzatore").value,
             linkBiglietti:
@@ -869,6 +913,11 @@ document
           window.pmShowToast('Il link deve iniziare con http:// o https://'); return;
         }
         
+        if (!data.categoria) {
+          window.pmShowToast('Scegli la categoria dell\'evento.'); return;
+        }
+
+        
         const button =
             e.target.querySelector(
                 "button[type='submit']"
@@ -876,7 +925,7 @@ document
         button.disabled = true;
         button.innerText = "Invio...";
         try {
-            const { error } = await window.pmSupabase.from('event_submissions').insert({
+            const row = {
               titolo: data.titolo,
               data_inizio: data.dataInizio,
               data_fine: data.dataFine || null,
@@ -888,7 +937,14 @@ document
               evento_gratuito: data.eventoGratuito,
               itinerante: data.itinerante,
               descrizione: data.descrizione || null
-            });
+            };
+            row.categoria = data.categoria;
+            let { error } = await window.pmSupabase.from('event_submissions').insert(row);
+            // Se la colonna "categoria" non esiste ancora su Supabase, invia senza.
+            if (error && /categoria/i.test(error.message || '')) {
+                delete row.categoria;
+                ({ error } = await window.pmSupabase.from('event_submissions').insert(row));
+            }
             if (error) throw error;
             
             window.pmShowToast(
@@ -897,6 +953,7 @@ document
             document
                 .getElementById("eventForm")
                 .reset();
+            clearCategory();
             document
                 .querySelectorAll(
                     '#disciplineChips .chip.selected'
