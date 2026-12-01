@@ -906,15 +906,15 @@
       text-wrap: pretty;
     }
     .event-detail-disciplines .event-discipline {
-      border: 1px solid rgba(255, 75, 36, 0.16);
+      border: 1px solid var(--accent-ring);
     }
     .event-detail-info-box {
       border-left-width: 3px;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
     .event-detail-info-box.info-location {
-      background: #FFF3ED;
-      border-color: rgba(255, 75, 36, 0.22);
+      background: var(--accent-soft);
+      border-color: var(--accent-ring);
       border-left-color: var(--accent);
     }
     .event-detail-info-box.info-circuit {
@@ -932,7 +932,7 @@
       border-color: rgba(204, 148, 25, 0.2);
       border-left-color: #D39A1D;
     }
-    .event-detail-info-box.info-location .event-detail-info-label { color: #B94A2D; }
+    .event-detail-info-box.info-location .event-detail-info-label { color: var(--accent-dark); }
     .event-detail-info-box.info-circuit .event-detail-info-label { color: #477FC4; }
     .event-detail-info-box.info-organizer .event-detail-info-label { color: #24804E; }
     .event-detail-info-box.info-entry .event-detail-info-label { color: #987018; }
@@ -973,7 +973,7 @@
     .event-detail-poster-wrapper,
     .event-google-ad,
     .event-ad-box {
-      border-top: 3px solid rgba(255, 75, 36, 0.7);
+      border-top: 3px solid var(--accent);
     }
     .event-weather {
       border-top: 3px solid #477FC4;
@@ -1209,6 +1209,13 @@
     @media (prefers-reduced-motion: reduce) {
       .rel-track { scroll-behavior: auto; }
     }
+    /* Tema colore: tutta la pagina evento segue la categoria */
+    .event-page-container[class*="cat-"] {
+      --accent: var(--cat);
+      --accent-dark: var(--cat-ink);
+      --accent-soft: var(--cat-soft);
+      --accent-ring: color-mix(in srgb, var(--cat) 30%, transparent);
+    }
     /* Discipline ingrandite + box categoria */
     .event-detail-disciplines .event-discipline,
     .event-detail-disciplines .event-discipline:hover {
@@ -1225,11 +1232,12 @@
     .event-detail-disciplines .event-discipline::after { content: none; }
     .event-discipline-img { width: 32px; height: 32px; object-fit: contain; display: block; }
     .event-detail-info-box.info-category {
-      background: var(--cat-soft);
-      border-color: var(--cat-soft);
-      border-left-color: var(--cat);
+      background: var(--cat);
+      border-color: var(--cat);
     }
-    .event-detail-info-box.info-category .event-detail-info-label { color: var(--cat-ink); }
+    .event-detail-info-box.info-category .event-detail-info-label { color: rgba(255, 255, 255, 0.78); }
+    .event-detail-info-box.info-category .event-detail-info-value { color: #fff; }
+    .event-detail-info-box.info-category .cat-dot { background: #fff; }
     .event-detail-info-box.info-category .event-detail-info-value {
       display: inline-flex;
       align-items: center;
@@ -1616,6 +1624,11 @@
          ------------------------------------------------------- */
       const eventCategory =
         window.pmCategory ? window.pmCategory(event) : null;
+      const pageEl = document.querySelector('.event-page-container');
+      if (pageEl) {
+        pageEl.classList.remove('cat-gara', 'cat-trackday', 'cat-raduno');
+        if (eventCategory) pageEl.classList.add('cat-' + eventCategory.key);
+      }
       const freeEntry =
         getFreeEntry(event);
       const city =
@@ -2500,7 +2513,7 @@
               radius: location.isSelected ? 10 : 6,
               color: '#FFFFFF',
               weight: location.isSelected ? 3 : 2,
-              fillColor: location.isSelected ? '#1E9E5A' : '#FF4B24',
+              fillColor: location.isSelected ? '#1E9E5A' : pmGroupColor(location.events),
               fillOpacity: 1
             }
           ).addTo(map);
