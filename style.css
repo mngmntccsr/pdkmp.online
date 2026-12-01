@@ -1463,3 +1463,16 @@ body.submit-page .header { flex: 0 0 auto; }
 .quick-chip.cat-chip .cat-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25); }
 .quick-chip.cat-chip.active { background: var(--cat); border-color: var(--cat); color: #fff; }
 .quick-chip.cat-chip.active .cat-dot { background: #fff; box-shadow: none; }
+/* pulsanti categoria su sfondo chiaro (filtro mappa, modulo segnalazione) */
+.cat-toggles { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.cat-toggle {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.42rem 0.75rem; border-radius: var(--radius-pill);
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink-soft);
+  font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.cat-toggle:hover { border-color: var(--cat); color: var(--ink); }
+.cat-toggle:focus-visible { outline: 2px solid var(--cat); outline-offset: 2px; }
+.cat-toggle.active { background: var(--cat); border-color: var(--cat); color: #fff; }
+.cat-toggle.active .cat-dot { background: #fff; }
