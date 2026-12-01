@@ -197,6 +197,15 @@
     </footer>
 
     <script>
+        // Categorie (Gara / Trackday / Raduno). Definita anche qui come rete di sicurezza:
+        // se pm-safe.js è vecchio o in cache, la pagina continua a funzionare.
+        if (typeof window.pmCategory !== 'function') {
+            window.pmCategory = function (ev) {
+                const labels = { gara: 'Gara', trackday: 'Trackday', raduno: 'Raduno' };
+                const k = String((ev && ev.categoria) || '').trim().toLowerCase();
+                return labels[k] ? { key: k, label: labels[k] } : null;
+            };
+        }
         // Icone statiche che dipendono da icons.js
         document.getElementById('mapFilterTitle').innerHTML = PMIcons.pin + ' Filtra per zona';
         document.getElementById('mapLocateBtn').innerHTML = PMIcons.locate + ' Usa la mia posizione';
