@@ -1476,3 +1476,16 @@ body.submit-page .header { flex: 0 0 auto; }
 .cat-toggle:focus-visible { outline: 2px solid var(--cat); outline-offset: 2px; }
 .cat-toggle.active { background: var(--cat); border-color: var(--cat); color: #fff; }
 .cat-toggle.active .cat-dot { background: #fff; }
+/* Sfondo scuro con griglia (lo stesso dell'intestazione della Guida):
+   pagina Contatti e pannello filtri della Mappa */
+body.submit-page,
+.filters-half {
+  background-color: #12151B;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(135deg, #12151B 0%, #1c2029 60%, #2a1a14 100%);
+  background-size: 38px 38px, 38px 38px, 100% 100%;
+}
+/* Il titolo della scheda si illumina del colore della categoria */
+.event-card[class*="cat-"]:hover .event-title { color: var(--cat-ink); }
