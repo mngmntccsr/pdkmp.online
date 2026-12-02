@@ -20,7 +20,8 @@ html { scroll-behavior: smooth; }
 .g-kicker { display: flex; align-items: center; gap: .5rem; font-size: .7rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 .g-kicker i { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 4px rgba(30,158,90,.2); }
 .g-hero h1 { max-width: 16ch; margin: .6rem 0 .8rem; font-family: var(--font-display); font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: .98; letter-spacing: -.02em; }
-.g-hero h1 span { color: var(--accent); }
+.g-hero h1 .g-logo { display: inline-block; transform: skewX(-10deg); font-weight: 900; letter-spacing: .01em; white-space: nowrap; }
+.g-hero h1 .g-logo span { color: var(--accent); }
 .g-hero p.g-sub { max-width: 52ch; color: rgba(255,255,255,.7); font-size: 1.02rem; line-height: 1.55; }
 .g-cta { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
 .g-cta .btn { width: auto; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; }
@@ -111,7 +112,7 @@ html { scroll-behavior: smooth; }
 <section class="g-hero">
 <div class="g-wrap">
 <p class="g-kicker"><i></i>Guida completa</p>
-<h1>Come usare <span>PaddockMap</span></h1>
+<h1>Come usare <span class="g-logo">Paddock<span>Map</span></span></h1>
 <p class="g-sub">Il calendario del motorsport italiano, spiegato in pochi minuti: dalla ricerca di un evento al tuo Paddock personale.</p>
 <div class="g-cta">
 <a class="btn btn-primary" href="index.html">Apri il calendario</a>
@@ -154,7 +155,7 @@ html { scroll-behavior: smooth; }
       ['flag', 'Filtra per categoria', 'I pulsanti Gara, Trackday e Raduno, a sinistra dei filtri rapidi, mostrano solo quella categoria. Puoi attivarne più di una; premi di nuovo per toglierla.'],
       ['search', 'Cerca', 'Il campo “Cerca” trova nome evento, circuito, città, organizzatore o disciplina e evidenzia le parole trovate.'],
       ['sparkle', 'Filtri rapidi', 'Tre pulsanti sopra le schede: “In zona questa settimana” (usa la tua posizione, 100 km, da lunedì a domenica), “Consigliati” e “On the road”.'],
-      ['compass', 'Eventi itineranti', 'La bussola indica un evento su più tappe: il luogo mostrato è il punto di partenza. “On the road” li isola tutti.'],
+      ['compass', 'Eventi itineranti · On the road', 'La bussola segna un evento che non si svolge in un unico posto: parte da quella località, oppure si svolge nelle sue vicinanze, ma poi si articola in più luoghi (tappe, percorsi, raid). Il pin sulla mappa indica solo il punto di riferimento. Il pulsante “On the road” li mostra tutti.'],
       ['pin', 'Filtri completi', 'Nel pannello a sinistra: Data (scegli un intervallo sul calendario), Location, Tipo di evento e Organizzatore. Si combinano; “Cancella filtri” azzera tutto.'],
       ['locate', 'Filtra per zona', 'Nel pannello a destra usa la tua posizione o clicca un punto sulla mappa, poi regola il raggio da 5 a 300 km.']
     ], tip: 'Chiudi i pannelli con le frecce ‹ › per avere più schede per riga. Su telefono usa il pulsante “Filtri e mappa”.' },
@@ -169,7 +170,7 @@ html { scroll-behavior: smooth; }
       ['search', 'Stessi filtri della home', 'Categoria, data, tipo di evento e ricerca testuale funzionano come nel calendario. “Cancella filtri” riparte da zero.']
     ] },
     { id: 'evento', title: 'La scheda evento', lead: 'Tutto su un evento in una pagina sola.', cards: [
-      ['info', 'Dettagli', 'Categoria, date, circuito, località, organizzatore e ingresso (biglietti oppure gratuito), con la locandina quando disponibile.'],
+      ['info', 'Dettagli e scorciatoie', 'Clicca su Categoria, Circuito, Località o Organizzatore per tornare al calendario già filtrato. Qui trovi: categoria, date, circuito, località, organizzatore e ingresso (biglietti oppure gratuito), con la locandina quando disponibile.'],
       ['ticket', 'Biglietti e info', 'I pulsanti “Biglietti” e “Maggiori informazioni” portano al sito dell’organizzatore.'],
       ['sparkle', 'Meteo dell’evento', 'Previsioni giorno per giorno (temperature, pioggia, vento), disponibili indicativamente da 15 giorni prima. Prima, la pagina indica da quando.'],
       ['pin', 'Mappa', 'Il pin verde è l’evento, gli arancioni sono gli altri. La posizione è indicativa: è il centro della località.'],
