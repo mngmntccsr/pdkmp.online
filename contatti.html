@@ -1032,8 +1032,11 @@ document
             }
         } catch (err) {
             console.error(err);
+            const tooMany = /troppe segnalazioni/i.test((err && err.message) || '');
             window.pmShowToast(
-                'Errore nell\'invio della segnalazione. Riprova.'
+                tooMany
+                    ? 'Hai raggiunto il limite di segnalazioni per oggi. Riprova domani.'
+                    : 'Errore nell\'invio della segnalazione. Riprova.'
             );
         }
         button.disabled = false;
