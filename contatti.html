@@ -57,6 +57,13 @@
             color: var(--accent);
         }
 
+        /* Asterisco dei campi obbligatori (stesso arancione del pulsante) */
+        .submit-page .req { color: var(--accent); font-weight: 800; }
+        .submit-page .toggle-ico { display: inline-flex; color: var(--accent); }
+        .submit-page .toggle-ico svg { width: 17px; height: 17px; }
+        .submit-page .toggle-row label.is-disabled { opacity: 0.5; cursor: not-allowed; }
+        /* Se il modulo è più alto dello schermo, la pagina scorre */
+        body.submit-page { overflow-y: auto; }
         /* Descrizione */
         .submit-page .form-card > p {
             color: var(--muted);
@@ -306,10 +313,11 @@
             .submit-page #eventForm > .f-titolo   { grid-column: span 6; }
             .submit-page #eventForm > .f-inizio   { grid-column: span 3; }
             .submit-page #eventForm > .f-fine     { grid-column: span 3; }
-            .submit-page #eventForm > .f-citta    { grid-column: span 3; }
-            .submit-page #eventForm > .f-circuito { grid-column: span 3; }
-            .submit-page #eventForm > .f-org      { grid-column: span 3; }
-            .submit-page #eventForm > .f-link     { grid-column: span 3; }
+            .submit-page #eventForm > .f-citta    { grid-column: span 4; }
+            .submit-page #eventForm > .f-circuito { grid-column: span 4; }
+            .submit-page #eventForm > .f-org      { grid-column: span 4; }
+            .submit-page #eventForm > .f-linki    { grid-column: span 4; }
+            .submit-page #eventForm > .f-linkb    { grid-column: span 4; }
             .submit-page #eventForm > .f-disc     { grid-column: span 8; }
 
             /* le due opzioni sono allineate ai chip accanto */
@@ -320,7 +328,7 @@
             }
 
             .submit-page #eventForm > .f-cat      { grid-column: span 4; }
-            .submit-page #eventForm > .f-note     { grid-column: span 4; }
+            .submit-page #eventForm > .f-note     { grid-column: span 8; }
 
             .submit-page #eventForm button[type="submit"] {
                 grid-column: span 4;
@@ -508,7 +516,7 @@
             <div class="full f-titolo">
 
                 <label for="titolo">
-                    Nome evento
+                    Nome evento <span class="req" aria-hidden="true">*</span>
                 </label>
 
                 <input
@@ -525,7 +533,7 @@
             <div class="f-inizio">
 
                 <label for="dataInizio">
-                    Data inizio
+                    Data inizio <span class="req" aria-hidden="true">*</span>
                 </label>
 
                 <input
@@ -556,13 +564,14 @@
             <div class="f-citta">
 
                 <label for="citta">
-                    Città
+                    Città <span class="req" aria-hidden="true">*</span>
                 </label>
 
                 <input
                     type="text"
                     id="citta"
                     placeholder="Es. Campagnano di Roma"
+                    required
                 >
 
             </div>
@@ -579,7 +588,6 @@
                     type="text"
                     id="circuito"
                     placeholder="Es. Autodromo di Vallelunga"
-                    required
                 >
 
             </div>
@@ -589,7 +597,7 @@
             <div class="f-org">
 
                 <label for="organizzatore">
-                    Organizzatore (opzionale)
+                    Organizzatore
                 </label>
 
                 <input
@@ -601,26 +609,57 @@
             </div>
 
 
-            <!-- LINK -->
-            <div class="f-link">
-
-                <label for="linkBiglietti">
-                    Link biglietti/info (opzionale)
+            <!-- LINK INFO -->
+            <div class="f-linki">
+                <label for="linkInfo">
+                    Link info
                 </label>
-
+                <input
+                    type="url"
+                    id="linkInfo"
+                    placeholder="https://..."
+                >
+            </div>
+            <!-- LINK BIGLIETTI -->
+            <div class="f-linkb">
+                <label for="linkBiglietti">
+                    Link biglietti
+                </label>
                 <input
                     type="url"
                     id="linkBiglietti"
                     placeholder="https://..."
                 >
+            </div>
+            <!-- TOGGLE -->
+            <div class="full toggle-row f-toggle">
+
+                <label>
+                    <input
+                        type="checkbox"
+                        id="eventoGratuito"
+                    >
+                    Ingresso gratuito
+                </label>
+
+                <label>
+                    <input
+                        type="checkbox"
+                        id="itinerante"
+                    >
+                    <span class="toggle-ico" id="itineranteIcon" aria-hidden="true"></span>
+                    Evento itinerante
+                </label>
 
             </div>
+
+
 
 
             <!-- CATEGORIA -->
             <div class="full f-cat">
                 <label id="catLabel">
-                    Categoria
+                    Categoria <span class="req" aria-hidden="true">*</span>
                 </label>
                 <div class="chip-select cat-toggles" id="categoryChips" role="radiogroup" aria-labelledby="catLabel">
                     <button type="button" class="cat-toggle cat-gara" data-value="gara" role="radio" aria-checked="false"><i class="cat-dot"></i>Gara</button>
@@ -632,7 +671,7 @@
             <div class="full f-disc">
 
                 <label>
-                    Tipo di evento
+                    Tipo vetture
                 </label>
 
                 <div class="chip-select" id="disciplineChips">
@@ -669,33 +708,7 @@
                         Tuning
                     </span>
 
-                    <span class="chip" data-value="Trackday">
-                        Trackday
-                    </span>
-
                 </div>
-
-            </div>
-
-
-            <!-- TOGGLE -->
-            <div class="full toggle-row f-toggle">
-
-                <label>
-                    <input
-                        type="checkbox"
-                        id="eventoGratuito"
-                    >
-                    Ingresso gratuito
-                </label>
-
-                <label>
-                    <input
-                        type="checkbox"
-                        id="itinerante"
-                    >
-                    Evento itinerante
-                </label>
 
             </div>
 
@@ -704,7 +717,7 @@
             <div class="full f-note">
 
                 <label for="descrizione">
-                    Note aggiuntive (opzionale)
+                    Note aggiuntive
                 </label>
 
                 <textarea
@@ -722,7 +735,7 @@
             </button>
 
             <p class="submit-note">
-                Devi avere un account PaddockMap per inviare una segnalazione.
+                <span class="req">*</span> Campi obbligatori. Devi avere un account PaddockMap per inviare una segnalazione.
             </p>
 
         </form>
@@ -811,6 +824,35 @@ document
 
     });
 
+
+/* Icona bussola (la stessa degli eventi itineranti in home) */
+document.getElementById('itineranteIcon').innerHTML = PMIcons.compass;
+
+/* Con un link biglietti l'evento non è gratuito: il toggle si spegne */
+(function () {
+    const link = document.getElementById('linkBiglietti');
+    const free = document.getElementById('eventoGratuito');
+    const label = free.closest('label');
+    function syncFree() {
+        const has = link.value.trim() !== '';
+        if (has) free.checked = false;
+        free.disabled = has;
+        label.classList.toggle('is-disabled', has);
+        label.title = has ? 'Con un link biglietti l\'evento non è a ingresso gratuito' : '';
+    }
+    link.addEventListener('input', syncFree);
+    document.getElementById('eventForm').addEventListener('reset', () => setTimeout(syncFree));
+})();
+
+/* Se il circuito resta vuoto verrà usata la città: lo mostriamo nel segnaposto */
+(function () {
+    const city = document.getElementById('citta');
+    const circuit = document.getElementById('circuito');
+    const base = circuit.placeholder;
+    city.addEventListener('input', () => {
+        circuit.placeholder = city.value.trim() ? city.value.trim() + ' (come la città)' : base;
+    });
+})();
 
 /* Categoria: una sola scelta */
 document.querySelectorAll('#categoryChips .cat-toggle').forEach(btn => {
@@ -901,6 +943,8 @@ document
                 document.getElementById("organizzatore").value,
             linkBiglietti:
                 document.getElementById("linkBiglietti").value,
+            linkInfo:
+                document.getElementById("linkInfo").value,
             eventoGratuito:
                 document.getElementById("eventoGratuito").checked,
             itinerante:
@@ -913,6 +957,15 @@ document
           window.pmShowToast('Il link deve iniziare con http:// o https://'); return;
         }
         
+        data.titolo = data.titolo.trim();
+        data.citta = data.citta.trim();
+        data.circuito = data.circuito.trim() || data.citta;   // se manca, uguale alla città
+        if (!data.citta) {
+          window.pmShowToast('Inserisci la città.'); return;
+        }
+        if (data.linkInfo && !/^https?:\/\//i.test(data.linkInfo)) {
+          window.pmShowToast('Il link info deve iniziare con http:// o https://'); return;
+        }
         if (!data.categoria) {
           window.pmShowToast('Scegli la categoria dell\'evento.'); return;
         }
@@ -937,12 +990,14 @@ document
               categoria: categoryLabels[data.categoria] || data.categoria,
               circuito: data.circuito,
               citta: data.citta || null,
-              linkBiglietti: data.linkBiglietti || '',
               organizzatore: data.organizzatore || null,
               itinerante: data.itinerante,
-              eventoGratuito: data.eventoGratuito,
+              eventoGratuito: data.eventoGratuito && !data.linkBiglietti,
               descrizione: data.descrizione || null
             };
+            // I link vuoti non vengono inviati (il database accetta solo vuoto o un URL valido)
+            if (data.linkBiglietti) row.linkBiglietti = data.linkBiglietti;
+            if (data.linkInfo) row.linkInfo = data.linkInfo;
             let { error } = await window.pmSupabase.from('event_submissions').insert(row);
             // Se la colonna "categoria" non esiste ancora su Supabase, invia senza.
             if (error && /categoria/i.test(error.message || '')) {
