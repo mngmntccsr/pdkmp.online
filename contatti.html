@@ -925,20 +925,24 @@ document
         button.disabled = true;
         button.innerText = "Invio...";
         try {
+            // Stessi nomi di colonna della tabella "events": le righe si possono
+            // copiare così come sono. I campi tecnici (idAuto, fonteAuto,
+            // acquisitoIl...) li compila Supabase con i valori di default.
+            const categoryLabels = { gara: 'Gara', trackday: 'Trackday', raduno: 'Raduno' };
             const row = {
               titolo: data.titolo,
-              data_inizio: data.dataInizio,
-              data_fine: data.dataFine || null,
+              dataInizio: data.dataInizio,
+              dataFine: data.dataFine || data.dataInizio,
+              disciplina: data.disciplina,
+              categoria: categoryLabels[data.categoria] || data.categoria,
               circuito: data.circuito,
               citta: data.citta || null,
-              disciplina: data.disciplina,
+              linkBiglietti: data.linkBiglietti || '',
               organizzatore: data.organizzatore || null,
-              link_biglietti: data.linkBiglietti || null,
-              evento_gratuito: data.eventoGratuito,
               itinerante: data.itinerante,
+              eventoGratuito: data.eventoGratuito,
               descrizione: data.descrizione || null
             };
-            row.categoria = data.categoria;
             let { error } = await window.pmSupabase.from('event_submissions').insert(row);
             // Se la colonna "categoria" non esiste ancora su Supabase, invia senza.
             if (error && /categoria/i.test(error.message || '')) {
