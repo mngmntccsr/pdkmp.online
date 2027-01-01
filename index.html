@@ -18,17 +18,19 @@
     <script src="vendor/supabase.js" defer></script>
     <script src="auth.js" defer></script>
     <script src="paddock-actions.js" defer></script>
+<script src="mobile-nav.js" defer></script>
 </head>
 <body>
     <!-- Header -->
 <header class="header" id="mainHeader">
 <div class="header-content">
+<button class="menu-btn" id="mobileMenuBtn" type="button" aria-label="Apri i filtri" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
 <div class="logo">Paddock<span>Map</span></div>
 <nav class="nav-menu">
 <a href="index.html" class="active" onclick="gtag('event', 'nav_click', { nav_item: 'home' })">Home</a>
 <a href="mappa.html" onclick="gtag('event', 'nav_click', { nav_item: 'mappa' })">Mappa</a>
 <a href="guida.html" id="navGuida" hidden onclick="gtag('event', 'nav_click', { nav_item: 'guida' })">Guida</a>
-<a href="contatti.html" onclick="gtag('event', 'nav_click', { nav_item: 'promuovi_evento' })">Segnala Evento</a>
+<a href="contatti.html" onclick="gtag('event', 'nav_click', { nav_item: 'promuovi_evento' })">Aggiungi evento</a>
 </nav>
   <div class="header-stats">
                         <div class="stat">
