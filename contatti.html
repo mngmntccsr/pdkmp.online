@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Segnala un evento su PaddockMap</title>
+    <title>Aggiungi un evento su PaddockMap</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="a11y.css">
@@ -447,6 +447,7 @@
         }
         
     </style>
+<script src="mobile-nav.js" defer></script>
 </head>
 
 <body class="submit-page">
@@ -474,7 +475,7 @@
             <a href="contatti.html"
                class="active"
                onclick="gtag('event', 'nav_click', { nav_item: 'promuovi_evento' })">
-                Segnala Evento
+                Aggiungi evento
             </a>
 
         </nav>
@@ -502,7 +503,7 @@
 
     <div class="form-card">
 
-        <h1 id="formTitle">Segnala un evento</h1>
+        <h1 id="formTitle">Aggiungi un evento</h1>
 
         <p>
             Conosci un evento motorsport che manca su PaddockMap?
@@ -748,7 +749,7 @@
 <script>
 
 document.getElementById('formTitle').innerHTML =
-    PMIcons.megaphone + ' Segnala un evento';
+    PMIcons.megaphone + ' Aggiungi un evento';
 
 
 function todayISO() {
