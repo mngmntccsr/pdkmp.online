@@ -94,6 +94,7 @@ html { scroll-behavior: smooth; }
   .g-card, .g-disc div { opacity: 1; transform: none; transition: none; }
 }
 </style>
+<script src="mobile-nav.js" defer></script>
 </head>
 <body>
 
@@ -104,7 +105,7 @@ html { scroll-behavior: smooth; }
 <a href="index.html">Home</a>
 <a href="mappa.html">Mappa</a>
 <a href="guida.html" class="active">Guida</a>
-<a href="contatti.html">Segnala Evento</a>
+<a href="contatti.html">Aggiungi evento</a>
 </nav>
 </div>
 </header>
@@ -153,6 +154,7 @@ html { scroll-behavior: smooth; }
     { id: 'calendario', title: 'Il calendario', lead: 'La home raccoglie tutti gli eventi in schede ordinate per data.', cards: [
       ['calendar', 'Le schede evento', 'Ogni scheda mostra categoria, date, titolo, discipline, luogo e organizzatore. Clicca il titolo per aprire la pagina completa.'],
       ['flag', 'Filtra per categoria', 'I pulsanti Gara, Trackday e Raduno, a sinistra dei filtri rapidi, mostrano solo quella categoria. Puoi attivarne più di una; premi di nuovo per toglierla.'],
+      ['user', 'Su telefono', 'Il menu è in basso: calendario, mappa, aggiungi evento (+) e il tuo profilo. Le tre linee in alto a sinistra aprono i filtri, e il pulsante “Mostra N eventi” ti riporta ai risultati.'],
       ['search', 'Cerca', 'Il campo “Cerca” trova nome evento, circuito, città, organizzatore o disciplina e evidenzia le parole trovate.'],
       ['sparkle', 'Filtri rapidi', 'Tre pulsanti sopra le schede: “In zona questa settimana” (usa la tua posizione, 100 km, da lunedì a domenica), “Consigliati” e “On the road”.'],
       ['compass', 'Eventi itineranti · On the road', 'La bussola segna un evento che non si svolge in un unico posto: parte da quella località, oppure si svolge nelle sue vicinanze, ma poi si articola in più luoghi (tappe, percorsi, raid). Il pin sulla mappa indica solo il punto di riferimento. Il pulsante “On the road” li mostra tutti.'],
@@ -184,8 +186,8 @@ html { scroll-behavior: smooth; }
       ['calendar', 'Countdown', 'In alto vedi il prossimo evento salvato con il conto alla rovescia e le tue statistiche.'],
       ['logout', 'Privacy e dati', 'Dal Paddock scarichi i tuoi dati in formato JSON oppure elimini l’account.']
     ], tip: 'Ti sei dimenticato una funzione? Dal tuo Paddock il pulsante <b>Guida</b> riporta qui.' },
-    { id: 'segnala', title: 'Segnala un evento', lead: 'Manca un evento? Aiutaci a completare il calendario.', cards: [
-      ['megaphone', 'Il modulo', 'Da “Segnala Evento” compili i campi con l’asterisco (nome, data di inizio, città e categoria); gli altri sono facoltativi: circuito (se manca usiamo la città), organizzatore, link info e link biglietti, tipo di vetture, ingresso gratuito (si spegne da solo se inserisci un link biglietti), itinerante e note.'],
+    { id: 'segnala', title: 'Aggiungi un evento', lead: 'Manca un evento? Aiutaci a completare il calendario.', cards: [
+      ['megaphone', 'Il modulo', 'Da “Aggiungi evento” compili i campi con l’asterisco (nome, data di inizio, città e categoria); gli altri sono facoltativi: circuito (se manca usiamo la città), organizzatore, link info e link biglietti, tipo di vetture, ingresso gratuito (si spegne da solo se inserisci un link biglietti), itinerante e note.'],
       ['user', 'Serve un account', 'Per inviare una segnalazione bisogna essere registrati.']
     ] }
   ];
