@@ -1209,12 +1209,19 @@
     @media (prefers-reduced-motion: reduce) {
       .rel-track { scroll-behavior: auto; }
     }
-    /* Tema colore: tutta la pagina evento segue la categoria */
-    .event-page-container[class*="cat-"] .event-detail {
-      --accent: var(--cat);
-      --accent-dark: var(--cat-ink);
-      --accent-soft: var(--cat-soft);
-      --accent-ring: color-mix(in srgb, var(--cat) 30%, transparent);
+    /* Il colore della categoria compare in soli 3 punti: barra in alto della
+       colonna centrale, filo + icona della data, riquadro "Categoria". Il resto
+       della pagina usa i colori standard. */
+    .event-detail-info-column { border-top-color: var(--cat, var(--accent)); }
+    .event-detail-date {
+      background: var(--bg);
+      color: var(--ink);
+      border-left-color: var(--cat, var(--accent));
+    }
+    .event-detail-date-icon { display: inline-flex; color: var(--cat, var(--accent)); }
+    .event-detail-date-icon svg {
+      width: 18px; height: 18px; fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
     }
     /* Box info cliccabili (categoria, circuito, località, organizzatore) */
     a.event-detail-info-box { display: block; color: inherit; text-decoration: none; }
@@ -1232,8 +1239,9 @@
       padding: 0.3rem 0.85rem 0.3rem 0.45rem;
       overflow: visible;
       font-size: 0.84rem;
-      background: var(--accent-soft);
-      color: var(--accent-dark);
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
     }
     .event-detail-disciplines .event-discipline::after { content: none; }
     .event-discipline-img { width: 32px; height: 32px; object-fit: contain; display: block; }
@@ -1262,14 +1270,14 @@
     .event-detail-poster-column .event-detail-map-column { margin-top: 0; }
     .event-weather { max-height: 46vh; }
     .event-detail-primary {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0.35rem 0 1.15rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.6rem 0 0;
     }
     .event-detail-primary.single { grid-template-columns: 1fr; }
     .event-primary-btn {
-      display: flex; align-items: center; justify-content: center; gap: 0.65rem;
-      min-height: 64px; padding: 0.8rem 1rem; border: 0; border-radius: var(--radius-lg);
-      color: #fff; font-family: var(--font); font-size: 1rem; font-weight: 800; line-height: 1.15;
-      text-align: left; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+      display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+      min-height: 42px; padding: 0.5rem 0.7rem; border: 0; border-radius: var(--radius-md);
+      color: #fff; font-family: var(--font); font-size: 0.85rem; font-weight: 800; line-height: 1.1;
+      text-align: center; cursor: pointer; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14);
       transition: transform 0.12s ease, filter 0.15s ease;
     }
     .event-primary-btn:hover { filter: brightness(1.07); }
@@ -1278,20 +1286,14 @@
     .event-primary-btn.nav { background: var(--accent); }
     .event-primary-btn.cal { background: var(--ink); }
     .event-primary-btn svg {
-      width: 26px; height: 26px; flex-shrink: 0; fill: none; stroke: currentColor;
+      width: 19px; height: 19px; flex-shrink: 0; fill: none; stroke: currentColor;
       stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-    }
-    .event-primary-btn span { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-    .event-primary-btn small { font-size: 0.7rem; font-weight: 600; opacity: 0.78; }
-    @media (max-width: 1100px) {
-      .event-primary-btn { font-size: 0.92rem; padding: 0.7rem 0.75rem; gap: 0.5rem; }
     }
     @media (max-width: 850px) {
       .event-detail-poster-column { grid-template-rows: none; }
       .event-detail-poster-column .event-detail-map-column { order: 1; }
       .event-weather { max-height: none; order: 2; }
     }
-    @media (max-width: 420px) { .event-detail-primary { grid-template-columns: 1fr; } }
     /* Finestra di scelta (navigatore / calendario) */
     .pm-chooser {
       position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center;
@@ -1303,15 +1305,14 @@
     }
     .pm-chooser-box h2 { margin: 0 0 0.25rem; font-family: var(--font-display); font-size: 1.6rem; color: var(--ink); }
     .pm-chooser-hint { margin: 0 0 1rem; color: var(--ink-soft); font-size: 0.85rem; }
-    .pm-chooser-opts { display: flex; flex-direction: column; gap: 0.55rem; }
+    .pm-chooser-opts { display: flex; flex-direction: row; gap: 0.6rem; }
     .pm-chooser-opt {
-      display: flex; flex-direction: column; gap: 0.15rem; width: 100%; padding: 0.9rem 1rem;
+      display: flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; padding: 1rem 0.6rem;
       background: var(--bg); border: 1.5px solid var(--line-strong); border-radius: var(--radius-md);
-      color: var(--ink); font-family: var(--font); text-align: left; text-decoration: none; cursor: pointer;
+      color: var(--ink); font-family: var(--font); text-align: center; text-decoration: none; cursor: pointer;
     }
     .pm-chooser-opt:hover, .pm-chooser-opt:focus-visible { border-color: var(--accent); outline: none; }
     .pm-chooser-opt strong { font-size: 1rem; }
-    .pm-chooser-opt span { font-size: 0.78rem; color: var(--ink-soft); }
     .pm-chooser-close {
       width: 100%; margin-top: 0.8rem; padding: 0.7rem; background: none; border: 0;
       color: var(--ink-soft); font-family: var(--font); font-weight: 700; cursor: pointer;
@@ -1808,8 +1809,8 @@
                     <div
                       class="event-detail-date"
                     >
-                      <span>
-                        📅
+                      <span class="event-detail-date-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
                       </span>
                       <span>
                         ${formatEventDate(event)}
@@ -1839,25 +1840,6 @@
                   `
                   : ''
               }
-              <!-- PULSANTI PRINCIPALI: navigatore e calendario -->
-              <div class="event-detail-primary${navQuery && calStartDate ? '' : ' single'}">
-                ${
-                  navQuery
-                    ? `<button type="button" class="event-primary-btn nav" id="btnNavigate">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>
-                        <span>Portami all’evento<small>Google Maps o Apple Maps</small></span>
-                      </button>`
-                    : ''
-                }
-                ${
-                  calStartDate
-                    ? `<button type="button" class="event-primary-btn cal" id="btnCalendar">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4.5M9.75 15.25h4.5"/></svg>
-                        <span>Aggiungi al calendario<small>Google, Apple o Outlook</small></span>
-                      </button>`
-                    : ''
-                }
-              </div>
               <!-- INFORMAZIONI -->
               <div
                 class="event-detail-info-grid"
@@ -2078,6 +2060,25 @@
                         Maggiori informazioni
                       </a>
                     `
+                    : ''
+                }
+              </div>
+              <!-- PULSANTI PRINCIPALI: navigatore e calendario -->
+              <div class="event-detail-primary${navQuery && calStartDate ? '' : ' single'}">
+                ${
+                  navQuery
+                    ? `<button type="button" class="event-primary-btn nav" id="btnNavigate">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>
+                        <span>Portami all’evento</span>
+                      </button>`
+                    : ''
+                }
+                ${
+                  calStartDate
+                    ? `<button type="button" class="event-primary-btn cal" id="btnCalendar">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4.5M9.75 15.25h4.5"/></svg>
+                        <span>Aggiungi al calendario</span>
+                      </button>`
                     : ''
                 }
               </div>
@@ -2450,7 +2451,7 @@
         el.className = 'pm-chooser-opt';
         if (o.href) { el.href = o.href; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
         else { el.type = 'button'; }
-        el.innerHTML = `<strong>${escapeHtml(o.label)}</strong><span>${escapeHtml(o.hint || '')}</span>`;
+        el.innerHTML = `<strong>${escapeHtml(o.label)}</strong>`;
         el.addEventListener('click', () => { if (o.onClick) o.onClick(); closeChooser(); });
         list.appendChild(el);
       });
@@ -2518,8 +2519,8 @@
         navBtn.addEventListener('click', () => {
           const q = encodeURIComponent(navQuery);
           openChooser('Apri il navigatore', navQuery.replace(/, Italia$/, ''), [
-            { label: 'Google Maps', hint: 'Indicazioni stradali', href: `https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving` },
-            { label: 'Apple Maps', hint: 'Indicazioni stradali', href: `https://maps.apple.com/?daddr=${q}&dirflg=d` }
+            { label: 'Google Maps', href: `https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving` },
+            { label: 'Apple Mappe', href: `https://maps.apple.com/?daddr=${q}&dirflg=d` }
           ]);
         });
       }
@@ -2532,8 +2533,8 @@
             + `&details=${encodeURIComponent(cal.description)}`
             + (cal.location ? `&location=${encodeURIComponent(cal.location)}` : '');
           openChooser('Aggiungi al calendario', 'Evento di tutto il giorno', [
-            { label: 'Google Calendar', hint: 'Si apre nel browser', href: gUrl },
-            { label: 'Apple Calendario / Outlook', hint: 'Scarica il file .ics', onClick: () => downloadIcs(event, cal) }
+            { label: 'Google Calendar', href: gUrl },
+            { label: 'Apple Calendario', onClick: () => downloadIcs(event, cal) }
           ]);
         });
       }
