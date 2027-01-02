@@ -1253,6 +1253,73 @@
     .rel-card[class*="cat-"] { border-top: 4px solid var(--cat); }
     .rel-disc { padding: 0.2rem 0.5rem 0.2rem 0.25rem; font-size: 0.72rem; }
     .rel-disc-icon { width: 24px; height: 24px; }
+    /* =========================================================
+       NUOVO LAYOUT: colonna centrale a tutta altezza con i due
+       pulsanti principali; a destra mappa (alto) e meteo (basso)
+       ========================================================= */
+    .event-detail-center-column { grid-template-rows: minmax(0, 1fr); }
+    .event-detail-poster-column { grid-template-rows: minmax(220px, 1fr) auto; }
+    .event-detail-poster-column .event-detail-map-column { margin-top: 0; }
+    .event-weather { max-height: 46vh; }
+    .event-detail-primary {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0.35rem 0 1.15rem;
+    }
+    .event-detail-primary.single { grid-template-columns: 1fr; }
+    .event-primary-btn {
+      display: flex; align-items: center; justify-content: center; gap: 0.65rem;
+      min-height: 64px; padding: 0.8rem 1rem; border: 0; border-radius: var(--radius-lg);
+      color: #fff; font-family: var(--font); font-size: 1rem; font-weight: 800; line-height: 1.15;
+      text-align: left; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .event-primary-btn:hover { filter: brightness(1.07); }
+    .event-primary-btn:active { transform: translateY(1px); }
+    .event-primary-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .event-primary-btn.nav { background: var(--accent); }
+    .event-primary-btn.cal { background: var(--ink); }
+    .event-primary-btn svg {
+      width: 26px; height: 26px; flex-shrink: 0; fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .event-primary-btn span { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+    .event-primary-btn small { font-size: 0.7rem; font-weight: 600; opacity: 0.78; }
+    @media (max-width: 1100px) {
+      .event-primary-btn { font-size: 0.92rem; padding: 0.7rem 0.75rem; gap: 0.5rem; }
+    }
+    @media (max-width: 850px) {
+      .event-detail-poster-column { grid-template-rows: none; }
+      .event-detail-poster-column .event-detail-map-column { order: 1; }
+      .event-weather { max-height: none; order: 2; }
+    }
+    @media (max-width: 420px) { .event-detail-primary { grid-template-columns: 1fr; } }
+    /* Finestra di scelta (navigatore / calendario) */
+    .pm-chooser {
+      position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center;
+      padding: 1rem; background: rgba(18, 21, 27, 0.55);
+    }
+    .pm-chooser-box {
+      width: min(100%, 400px); padding: 1.3rem; background: var(--surface);
+      border-radius: var(--radius-xl); box-shadow: 0 24px 60px -16px rgba(18, 21, 27, 0.45);
+    }
+    .pm-chooser-box h2 { margin: 0 0 0.25rem; font-family: var(--font-display); font-size: 1.6rem; color: var(--ink); }
+    .pm-chooser-hint { margin: 0 0 1rem; color: var(--ink-soft); font-size: 0.85rem; }
+    .pm-chooser-opts { display: flex; flex-direction: column; gap: 0.55rem; }
+    .pm-chooser-opt {
+      display: flex; flex-direction: column; gap: 0.15rem; width: 100%; padding: 0.9rem 1rem;
+      background: var(--bg); border: 1.5px solid var(--line-strong); border-radius: var(--radius-md);
+      color: var(--ink); font-family: var(--font); text-align: left; text-decoration: none; cursor: pointer;
+    }
+    .pm-chooser-opt:hover, .pm-chooser-opt:focus-visible { border-color: var(--accent); outline: none; }
+    .pm-chooser-opt strong { font-size: 1rem; }
+    .pm-chooser-opt span { font-size: 0.78rem; color: var(--ink-soft); }
+    .pm-chooser-close {
+      width: 100%; margin-top: 0.8rem; padding: 0.7rem; background: none; border: 0;
+      color: var(--ink-soft); font-family: var(--font); font-weight: 700; cursor: pointer;
+    }
+    @media (max-width: 550px) {
+      .pm-chooser { align-items: flex-end; padding: 0; }
+      .pm-chooser-box { width: 100%; border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding-bottom: calc(1.3rem + env(safe-area-inset-bottom, 0px)); }
+    }
   </style>
 <script src="mobile-nav.js" defer></script>
 </head>
@@ -1661,6 +1728,15 @@
         ? circuitHref
         : (event.citta ? homeLink('search=' + encodeURIComponent(event.citta)) : '');
       const catHref = eventCategory ? homeLink('categoria=' + eventCategory.key) : '';
+      /* Navigatore e calendario: luogo = circuito se presente, altrimenti la località */
+      const navPlace = event.circuito || event.citta || '';
+      const navQuery = navPlace
+        ? ((event.citta && normalizeEventLocation(event.citta) !== normalizeEventLocation(navPlace))
+            ? `${navPlace}, ${event.citta}, Italia`
+            : `${navPlace}, Italia`)
+        : '';
+      const eventPageUrl = `${location.origin}${location.pathname}?id=${encodeURIComponent(event.idAuto)}`;
+      const calStartDate = parseEventDate(event.dataInizio);
       const linkAttrs = (href, what) => href
         ? `href="${escapeHtml(href)}" title="Mostra gli eventi: ${escapeHtml(what)}"`
         : '';
@@ -1696,59 +1772,10 @@
       /* =======================================================
          COLONNA DESTRA
          ======================================================= */
-      let posterHtml;
-      if (eventPoster) {
-        posterHtml = `
-          <div class="event-detail-poster-wrapper">
-            <img
-              class="event-detail-poster-image"
-              src="${escapeHtml(
-                eventPoster
-              )}"
-              alt="${escapeHtml(
-                event.titolo ||
-                'Locandina evento'
-              )}"
-              loading="eager"
-              onerror="
-                this.onerror=null;
-                this.parentElement.innerHTML=\`
-                  <div class='event-google-ad'>
-                    <div class='event-ad-placeholder'>
-                      <strong>
-                        Spazio pubblicitario
-                      </strong>
-                      <span>
-                        Google Ads
-                      </span>
-                    </div>
-                  </div>
-                \`;
-              "
-            >
-          </div>
-        `;
-      } else {
-        posterHtml = `
-          <div class="event-google-ad">
-            <!--
-              =================================================
-              GOOGLE ADS
-              Qui potrà essere inserito successivamente
-              il codice Google AdSense reale.
-              =================================================
-            -->
-            <div class="event-ad-placeholder">
-              <strong>
-                Spazio pubblicitario
-              </strong>
-              <span>
-                Google Ads
-              </span>
-            </div>
-          </div>
-        `;
-      }
+      /* La locandina, se esiste, si apre con un pulsante (niente più spazio pubblicitario) */
+      const posterBtnHtml = eventPoster
+        ? `<a href="${escapeHtml(eventPoster)}" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">${PMIcons.info} Locandina</a>`
+        : '';
       /* =======================================================
          HTML COMPLETO
          ======================================================= */
@@ -1763,7 +1790,7 @@
             ${customAdHtml}
           </aside>
           <!-- ===============================================
-               COLONNA 2 — INFORMAZIONI + MAPPA
+               COLONNA 2 — INFORMAZIONI E PULSANTI
                =============================================== -->
           <section
             class="event-detail-center-column"
@@ -1812,6 +1839,25 @@
                   `
                   : ''
               }
+              <!-- PULSANTI PRINCIPALI: navigatore e calendario -->
+              <div class="event-detail-primary${navQuery && calStartDate ? '' : ' single'}">
+                ${
+                  navQuery
+                    ? `<button type="button" class="event-primary-btn nav" id="btnNavigate">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>
+                        <span>Portami all’evento<small>Google Maps o Apple Maps</small></span>
+                      </button>`
+                    : ''
+                }
+                ${
+                  calStartDate
+                    ? `<button type="button" class="event-primary-btn cal" id="btnCalendar">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4.5M9.75 15.25h4.5"/></svg>
+                        <span>Aggiungi al calendario<small>Google, Apple o Outlook</small></span>
+                      </button>`
+                    : ''
+                }
+              </div>
               <!-- INFORMAZIONI -->
               <div
                 class="event-detail-info-grid"
@@ -2009,6 +2055,7 @@
                     `
                     : ''
                 }
+                ${posterBtnHtml}
                 <!-- MAGGIORI INFORMAZIONI -->
                 ${
                   infoUrl
@@ -2035,9 +2082,13 @@
                 }
               </div>
             </div>
-            <!-- =============================================
-                 PARTE INFERIORE — MAPPA 25%
-                 ============================================= -->
+          </section>
+          <!-- ===============================================
+               COLONNA 3 — MAPPA (in alto) E METEO (in basso)
+               =============================================== -->
+          <aside
+            class="event-detail-poster-column"
+          >
             <div
               class="event-detail-map-column"
             >
@@ -2047,16 +2098,6 @@
               <p class="event-map-note">
                 <strong>Posizione indicativa:</strong> il marker segnala il centro della località, non l’ingresso del circuito o la sede esatta dell’evento.
               </p>
-            </div>
-          </section>
-          <!-- ===============================================
-               COLONNA 3 — LOCANDINA / GOOGLE ADS
-               =============================================== -->
-          <aside
-            class="event-detail-poster-column"
-          >
-            <div class="event-detail-poster-slot">
-              ${posterHtml}
             </div>
             <!-- METEO EVENTO: riquadro inferiore destro -->
             <section
@@ -2076,6 +2117,7 @@
           </aside>
         </article>
       `;
+      setupEventActions(event, navQuery, eventPageUrl);
       /* -------------------------------------------------------
          STATO BOTTONI
          -------------------------------------------------------
@@ -2219,6 +2261,51 @@
       const messageElement = widget.querySelector('.event-weather-message');
       if (messageElement) messageElement.textContent = message;
     }
+    /* Se le previsioni dell'evento non ci sono ancora, mostra il meteo di adesso nella
+       stessa località con una postilla che lo spiega. */
+    async function showCurrentWeather(event, note) {
+      const widget = document.getElementById('eventWeather');
+      if (!widget) return;
+      try {
+        await loadCityCoordinates();
+        const coordinates = getEventCityCoordinates(event.citta);
+        if (!coordinates) { setWeatherMessage(note); return; }
+        const params = new URLSearchParams({
+          latitude: String(coordinates.lat),
+          longitude: String(coordinates.lng),
+          current: 'temperature_2m,weather_code,wind_speed_10m',
+          daily: 'temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+          forecast_days: '1',
+          timezone: 'auto'
+        });
+        const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`);
+        if (!response.ok) throw new Error(`Open-Meteo HTTP ${response.status}`);
+        const data = await response.json();
+        const cur = data.current;
+        if (!cur || !Number.isFinite(cur.temperature_2m)) throw new Error('Meteo attuale non valido');
+        const [icon, description] = getWeatherDescription(cur.weather_code);
+        const rain = data.daily && data.daily.precipitation_probability_max ? data.daily.precipitation_probability_max[0] : null;
+        widget.innerHTML = `
+          <div class="event-weather-header">
+            <span class="event-weather-title">METEO ATTUALE</span>
+            <span class="event-weather-source">${escapeHtml(event.citta)} · Dati <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></span>
+          </div>
+          <div class="event-weather-days">
+            <div class="event-weather-day">
+              <span class="event-weather-day-date">Adesso</span>
+              <span class="event-weather-day-icon">${getWeatherIconSvg(icon)}</span>
+              <span class="event-weather-day-temp" aria-label="${escapeHtml(description)}">${Math.round(cur.temperature_2m)}°</span>
+              <span class="event-weather-day-extra" title="Probabilità massima di precipitazioni oggi">Pioggia oggi ${Number.isFinite(rain) ? `${Math.round(rain)}%` : '—'}</span>
+              <span class="event-weather-day-extra" title="Velocità del vento">Vento ${Number.isFinite(cur.wind_speed_10m) ? `${Math.round(cur.wind_speed_10m)} km/h` : '—'}</span>
+            </div>
+          </div>
+          <div class="event-weather-note"><strong>Meteo di adesso, non dell’evento.</strong> ${escapeHtml(note)}</div>
+        `;
+      } catch (error) {
+        console.error('Errore meteo attuale:', error);
+        setWeatherMessage(note);
+      }
+    }
     async function loadEventWeather(event) {
       const widget = document.getElementById('eventWeather');
       if (!widget) return;
@@ -2243,9 +2330,12 @@
         const availableFrom = new Date(
           startDate.getTime() - WEATHER_NOTICE_DAYS * 86400000
         );
-        setWeatherMessage(
-          `Le previsioni non sono ancora disponibili. Il meteo dell’evento sarà consultabile indicativamente da 15 giorni prima, a partire dal ${formatWeatherDate(dateToISO(availableFrom), { weekday: 'long', month: 'long' })}. Le previsioni vengono aggiornate automaticamente.`
-        );
+        const farNote = `Le previsioni per la data dell’evento non sono ancora disponibili: saranno consultabili indicativamente da 15 giorni prima, a partire dal ${formatWeatherDate(dateToISO(availableFrom), { weekday: 'long', month: 'long' })}.`;
+        if (event.citta) {
+          await showCurrentWeather(event, farNote);
+        } else {
+          setWeatherMessage(farNote);
+        }
         return;
       }
       if (!event.citta) {
@@ -2283,7 +2373,7 @@
           .map((date, index) => ({ date, index }))
           .filter(item => item.date >= eventStartISO && item.date <= eventEndISO);
         if (!eventDays.length) {
-          setWeatherMessage('Le previsioni per le date dell’evento non sono ancora disponibili. Riprova più vicino alla data.');
+          await showCurrentWeather(event, 'Le previsioni per le date dell’evento non sono ancora disponibili: riprova più vicino alla data.');
           return;
         }
         const isSingleDayEvent = eventStartISO === eventEndISO;
@@ -2325,6 +2415,127 @@
       } catch (error) {
         console.error('Errore caricamento meteo evento:', error);
         setWeatherMessage('Non è stato possibile recuperare le previsioni meteo in questo momento. Riprova più tardi.');
+      }
+    }
+    /* =========================================================
+       PULSANTI PRINCIPALI: NAVIGATORE E CALENDARIO
+       ========================================================= */
+    let pmChooser = null;
+    let pmChooserFocus = null;
+    function closeChooser() {
+      if (!pmChooser) return;
+      pmChooser.remove();
+      pmChooser = null;
+      document.removeEventListener('keydown', onChooserKey);
+      if (pmChooserFocus && pmChooserFocus.focus) pmChooserFocus.focus();
+    }
+    function onChooserKey(e) {
+      if (e.key === 'Escape') closeChooser();
+    }
+    function openChooser(title, hint, options) {
+      closeChooser();
+      pmChooserFocus = document.activeElement;
+      pmChooser = document.createElement('div');
+      pmChooser.className = 'pm-chooser';
+      pmChooser.innerHTML = `
+        <div class="pm-chooser-box" role="dialog" aria-modal="true" aria-labelledby="pmChooserTitle">
+          <h2 id="pmChooserTitle">${escapeHtml(title)}</h2>
+          ${hint ? `<p class="pm-chooser-hint">${escapeHtml(hint)}</p>` : ''}
+          <div class="pm-chooser-opts"></div>
+          <button type="button" class="pm-chooser-close">Annulla</button>
+        </div>`;
+      const list = pmChooser.querySelector('.pm-chooser-opts');
+      options.forEach(o => {
+        const el = document.createElement(o.href ? 'a' : 'button');
+        el.className = 'pm-chooser-opt';
+        if (o.href) { el.href = o.href; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+        else { el.type = 'button'; }
+        el.innerHTML = `<strong>${escapeHtml(o.label)}</strong><span>${escapeHtml(o.hint || '')}</span>`;
+        el.addEventListener('click', () => { if (o.onClick) o.onClick(); closeChooser(); });
+        list.appendChild(el);
+      });
+      pmChooser.addEventListener('click', e => { if (e.target === pmChooser) closeChooser(); });
+      pmChooser.querySelector('.pm-chooser-close').addEventListener('click', closeChooser);
+      document.addEventListener('keydown', onChooserKey);
+      document.body.appendChild(pmChooser);
+      const first = pmChooser.querySelector('.pm-chooser-opt');
+      if (first) first.focus();
+    }
+    function icsEscape(text) {
+      return String(text || '')
+        .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    }
+    function icsFold(line) {
+      const enc = new TextEncoder();
+      let out = '', cur = '', bytes = 0;
+      for (const ch of line) {
+        const b = enc.encode(ch).length;
+        if (bytes + b > 75) { out += cur + '\r\n'; cur = ' '; bytes = 1; }
+        cur += ch; bytes += b;
+      }
+      return out + cur;
+    }
+    function buildCalendarData(event, navQuery, eventPageUrl) {
+      const start = parseEventDate(event.dataInizio);
+      const end = parseEventDate(event.dataFine || event.dataInizio) || start;
+      const endExclusive = new Date(end.getTime() + 86400000);      // evento "tutto il giorno": la fine è esclusa
+      const compact = d => dateToISO(d).replace(/-/g, '');
+      return {
+        title: event.titolo || 'Evento',
+        start: compact(start),
+        end: compact(endExclusive),
+        location: navQuery.replace(/, Italia$/, ''),
+        description: `Evento segnato su PaddockMap.\n\nScheda evento: ${eventPageUrl}`,
+        url: eventPageUrl
+      };
+    }
+    function downloadIcs(event, cal) {
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const lines = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PaddockMap//Evento//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        `UID:${String(event.idAuto).replace(/[^A-Za-z0-9_-]/g, '')}@paddockmap`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${cal.start}`,
+        `DTEND;VALUE=DATE:${cal.end}`,
+        `SUMMARY:${icsEscape(cal.title)}`,
+        cal.location ? `LOCATION:${icsEscape(cal.location)}` : null,
+        `DESCRIPTION:${icsEscape(cal.description)}`,
+        `URL:${cal.url}`,
+        'END:VEVENT', 'END:VCALENDAR'
+      ].filter(Boolean).map(icsFold);
+      const a = document.createElement('a');
+      a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n') + '\r\n');
+      a.download = (cal.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'evento') + '.ics';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+    function setupEventActions(event, navQuery, eventPageUrl) {
+      const navBtn = document.getElementById('btnNavigate');
+      if (navBtn && navQuery) {
+        navBtn.addEventListener('click', () => {
+          const q = encodeURIComponent(navQuery);
+          openChooser('Apri il navigatore', navQuery.replace(/, Italia$/, ''), [
+            { label: 'Google Maps', hint: 'Indicazioni stradali', href: `https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving` },
+            { label: 'Apple Maps', hint: 'Indicazioni stradali', href: `https://maps.apple.com/?daddr=${q}&dirflg=d` }
+          ]);
+        });
+      }
+      const calBtn = document.getElementById('btnCalendar');
+      if (calBtn) {
+        calBtn.addEventListener('click', () => {
+          const cal = buildCalendarData(event, navQuery, eventPageUrl);
+          const gUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+            + `&text=${encodeURIComponent(cal.title)}&dates=${cal.start}/${cal.end}`
+            + `&details=${encodeURIComponent(cal.description)}`
+            + (cal.location ? `&location=${encodeURIComponent(cal.location)}` : '');
+          openChooser('Aggiungi al calendario', 'Evento di tutto il giorno', [
+            { label: 'Google Calendar', hint: 'Si apre nel browser', href: gUrl },
+            { label: 'Apple Calendario / Outlook', hint: 'Scarica il file .ics', onClick: () => downloadIcs(event, cal) }
+          ]);
+        });
       }
     }
     /* =========================================================
